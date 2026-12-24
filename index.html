@@ -3,94 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>غرفة الذكريات - Inside Out 2027</title>
+  <title>غرفة الذكريات - 2027</title>
   <style>
     :root {
       --joy-yellow: #ffe66d;
-      --memory-glow: rgba(255, 230, 109, 0.8);
-      --core-memory-blue: #4cc9f0;
-      --bg-gradient: radial-gradient(circle at center, #1a1b4b 0%, #0f0c20 50%, #05050b 100%);
+      --sadness-blue: #4cc9f0;
+      --anger-red: #ff4d6d;
+      --disgust-green: #52b788;
+      --fear-purple: #9b5de5;
+      --memory-glow: rgba(255, 230, 109, 0.75);
+      --hq-bg: radial-gradient(circle at 50% 25%, #2b325c 0%, #171b36 55%, #0c0e1d 100%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: var(--bg-gradient);
+      background: var(--hq-bg);
       color: #fff;
       overflow-x: hidden;
       position: relative;
     }
 
+    /* رفوف الذكريات في خلفية المقر (Inside Out HQ) */
+    .hq-shelves {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      background-image:
+        radial-gradient(circle at 12% 20%, var(--joy-yellow) 0 18px, transparent 19px),
+        radial-gradient(circle at 20% 22%, var(--sadness-blue) 0 14px, transparent 15px),
+        radial-gradient(circle at 84% 18%, var(--fear-purple) 0 16px, transparent 17px),
+        radial-gradient(circle at 90% 24%, var(--disgust-green) 0 13px, transparent 14px),
+        radial-gradient(circle at 8% 72%, var(--anger-red) 0 15px, transparent 16px),
+        radial-gradient(circle at 92% 76%, var(--joy-yellow) 0 19px, transparent 20px),
+        linear-gradient(to bottom, transparent 24%, rgba(255,255,255,0.12) 24.5%, transparent 25.5%),
+        linear-gradient(to bottom, transparent 78%, rgba(255,255,255,0.1) 78.5%, transparent 79.5%);
+    }
+
+    /* شبكة الكونسول من تحت */
+    .hq-console-grid {
+      position: fixed;
+      left: 0; right: 0; bottom: -40px;
+      height: 220px;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        repeating-linear-gradient(90deg, rgba(76, 201, 240, 0.14) 0 1px, transparent 1px 44px),
+        repeating-linear-gradient(0deg, rgba(255, 230, 109, 0.1) 0 1px, transparent 1px 28px);
+      transform: perspective(500px) rotateX(58deg);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    }
+
     #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 
-    /* هالة عالم الذكريات */
     .mind-world-glow {
       position: fixed;
-      top: 50%;
+      top: 45%;
       left: 50%;
-      width: 80vw;
-      height: 80vw;
+      width: 78vw;
+      height: 78vw;
       transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(76, 201, 240, 0.15) 0%, rgba(255, 230, 109, 0.05) 50%, transparent 70%);
+      background: radial-gradient(circle, rgba(76, 201, 240, 0.16) 0%, rgba(255, 230, 109, 0.08) 48%, transparent 72%);
       pointer-events: none;
       z-index: 2;
-      filter: blur(50px);
-      animation: pulseGlow 8s ease-in-out infinite alternate;
+      filter: blur(55px);
+      animation: pulseGlow 7s ease-in-out infinite alternate;
     }
 
     @keyframes pulseGlow {
-      0% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.9); }
-      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+      0% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
     }
 
     .container {
-      position: relative; z-index: 3; max-width: 1100px; margin: 0 auto;
-      padding: 50px 20px; text-align: center;
+      position: relative; z-index: 3; max-width: 1080px; margin: 0 auto;
+      padding: 46px 20px 70px; text-align: center;
     }
 
     header h1 {
-      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-size: clamp(2.3rem, 5vw, 3.8rem);
       color: var(--joy-yellow);
-      text-shadow: 0 0 30px var(--memory-glow), 0 0 60px rgba(255, 230, 109, 0.4);
-      margin-bottom: 15px;
-      letter-spacing: 1px;
+      text-shadow: 0 0 28px var(--memory-glow);
+      margin-bottom: 12px;
     }
 
     header p {
-      font-size: 1.2rem; color: #e2e8f0; max-width: 680px; margin: 0 auto 30px;
-      line-height: 1.6; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      font-size: 1.15rem; color: #e2e8f0; max-width: 640px; margin: 0 auto 28px;
+      line-height: 1.7;
     }
 
     .countdown {
-      display: inline-flex; gap: 20px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 230, 109, 0.3);
-      backdrop-filter: blur(15px);
-      padding: 20px 30px; border-radius: 30px; margin-bottom: 40px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 230, 109, 0.1);
+      display: inline-flex; gap: 18px; flex-wrap: wrap; justify-content: center;
+      background: rgba(15, 19, 43, 0.65);
+      border: 1px solid rgba(255, 230, 109, 0.35);
+      backdrop-filter: blur(14px);
+      padding: 18px 28px; border-radius: 28px; margin-bottom: 36px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     .time-box span {
-      display: block; font-size: 2rem; font-weight: bold;
-      color: var(--joy-yellow); text-shadow: 0 0 15px var(--memory-glow);
+      display: block; font-size: 1.95rem; font-weight: bold;
+      color: var(--joy-yellow); text-shadow: 0 0 14px var(--memory-glow);
     }
-    .time-box small { color: #94a3b8; font-size: 0.9rem; text-transform: uppercase; }
+    .time-box small { color: #cbd5e1; font-size: 0.88rem; }
 
-    /* قسم البلورة المركزية */
     .crystal-section {
-      padding: 40px 24px;
-      background: rgba(15, 12, 32, 0.6);
-      border: 1px solid rgba(255, 230, 109, 0.2);
-      border-radius: 40px;
-      backdrop-filter: blur(20px);
-      display: flex; flex-direction: column; align-items: center; gap: 25px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 0 30px rgba(255, 230, 109, 0.05);
+      padding: 38px 24px;
+      background: rgba(18, 22, 50, 0.72);
+      border: 1px solid rgba(76, 201, 240, 0.28);
+      border-radius: 36px;
+      backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; align-items: center; gap: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 28px rgba(255, 230, 109, 0.06);
     }
 
-    .crystal-section h2 { font-size: 2.2rem; color: #fff; text-shadow: 0 0 10px #4cc9f0; }
+    .crystal-section h2 { font-size: 2rem; color: #fff; text-shadow: 0 0 12px var(--sadness-blue); }
 
-    /* المؤثرات الخاصة بالبلورة (Inside Out Orb) */
     .orb-container {
       position: relative;
       width: 220px;
@@ -102,63 +133,57 @@
       width: 100%; height: 100%;
       border-radius: 50%;
       position: relative;
-      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #8a99ad 30%, #1e293b 80%, #090d16 100%);
-      box-shadow: inset 0 0 30px rgba(255,255,255,0.8), 0 0 30px rgba(138, 153, 173, 0.5);
-      transition: all 0.5s ease;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #94a3b8 32%, #1e293b 80%, #090d16 100%);
+      box-shadow: inset 0 0 30px rgba(255,255,255,0.75), 0 0 28px rgba(76, 201, 240, 0.35);
+      transition: all 0.45s ease;
       animation: floatOrb 5s ease-in-out infinite;
       overflow: hidden;
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* تأثير اللمعان الداخلي للبلورة */
     .crystal-orb::before {
       content: "";
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.9) 0%, transparent 60%);
+      background: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.85) 0%, transparent 60%);
       border-radius: 50%;
       pointer-events: none;
     }
 
-    /* حلقة الطاقة الخارجية */
     .orb-energy-ring {
       position: absolute; inset: -10px;
       border-radius: 50%;
-      border: 2px dashed rgba(255, 230, 109, 0.4);
-      animation: rotateRing 20s linear infinite;
+      border: 2px dashed rgba(255, 230, 109, 0.45);
+      animation: rotateRing 18s linear infinite;
       opacity: 0;
-      transition: opacity 0.5s;
+      transition: opacity 0.4s;
       pointer-events: none;
     }
 
-    /* البلورة مضيئة بلون الفرح (Joy) وتعرض الفيديو أو الصورة بداخلها */
     .crystal-orb.joy-lit {
-      background: #000; /* خلفية سوداء ليظهر الفيديو بوضوح */
-      box-shadow: 0 0 50px var(--joy-yellow), 0 0 100px var(--memory-glow), inset 0 0 20px var(--joy-yellow);
-      transform: scale(1.1);
+      background: #000;
+      box-shadow: 0 0 45px var(--joy-yellow), 0 0 90px var(--memory-glow), inset 0 0 18px var(--joy-yellow);
+      transform: scale(1.08);
     }
 
     .joy-lit + .orb-energy-ring { opacity: 1; border-color: var(--joy-yellow); }
 
     @keyframes floatOrb {
       0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-12px) rotate(2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
     }
     @keyframes rotateRing {
       100% { transform: rotate(360deg); }
     }
 
-    /* شاشة العرض داخل البلورة */
     .orb-screen {
       width: 100%; height: 100%;
       border-radius: 50%;
       object-fit: cover;
       display: none;
-      filter: contrast(1.1) saturate(1.2);
+      filter: contrast(1.08) saturate(1.18);
     }
-
     .orb-screen.visible { display: block; }
 
-    /* تأثير طاقة الذكريات المتحركة فوق الفيديو */
     .memory-particles {
       position: absolute; inset: 0;
       border-radius: 50%;
@@ -166,14 +191,13 @@
       opacity: 0;
       pointer-events: none;
       mix-blend-mode: color-dodge;
-      animation: swirlParticles 3s linear infinite;
+      animation: swirlParticles 3.5s linear infinite;
     }
-
-    .joy-lit .memory-particles { opacity: 0.6; }
+    .joy-lit .memory-particles { opacity: 0.5; }
 
     @keyframes swirlParticles {
       0% { transform: rotate(0deg) scale(1); }
-      50% { transform: rotate(180deg) scale(1.1); }
+      50% { transform: rotate(180deg) scale(1.08); }
       100% { transform: rotate(360deg) scale(1); }
     }
 
@@ -183,77 +207,75 @@
     }
 
     .password-box input {
-      flex: 1; min-width: 220px; padding: 15px 25px; border-radius: 999px;
-      border: 2px solid rgba(255, 230, 109, 0.3);
-      background: rgba(15, 12, 32, 0.8);
-      color: #fff; font-size: 1.1rem; outline: none;
-      transition: border-color 0.3s, box-shadow 0.3s;
+      flex: 1; min-width: 220px; padding: 14px 22px; border-radius: 999px;
+      border: 2px solid rgba(255, 230, 109, 0.35);
+      background: rgba(12, 14, 29, 0.85);
+      color: #fff; font-size: 1.05rem; outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
     }
 
     .password-box input:focus {
       border-color: var(--joy-yellow);
-      box-shadow: 0 0 20px var(--memory-glow);
+      box-shadow: 0 0 18px var(--memory-glow);
     }
 
     .glow-btn {
       background: linear-gradient(135deg, var(--joy-yellow), #ff9f1c);
-      color: #1a1b4b; border: none; padding: 15px 35px;
-      font-size: 1.1rem; font-weight: bold; border-radius: 999px;
-      cursor: pointer; box-shadow: 0 0 25px var(--memory-glow);
-      transition: transform 0.3s, filter 0.3s;
+      color: #161936; border: none; padding: 14px 30px;
+      font-size: 1.05rem; font-weight: bold; border-radius: 999px;
+      cursor: pointer; box-shadow: 0 0 22px var(--memory-glow);
+      transition: transform 0.25s, filter 0.25s;
     }
+    .glow-btn:hover { transform: scale(1.06); filter: brightness(1.12); }
 
-    .glow-btn:hover { transform: scale(1.08); filter: brightness(1.2); }
+    .auth-status { min-height: 28px; font-size: 1.05rem; font-weight: 600; }
+    .auth-status.error { color: var(--anger-red); }
+    .auth-status.success { color: var(--joy-yellow); }
 
-    .auth-status {
-      min-height: 30px; font-size: 1.1rem; font-weight: 600;
-    }
-    .auth-status.error { color: #ff4d6d; text-shadow: 0 0 10px #ff4d6d; }
-    .auth-status.success { color: var(--joy-yellow); text-shadow: 0 0 15px var(--memory-glow); }
-
-    /* نافذة العرض الكامل */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(10, 10, 20, 0.85); backdrop-filter: blur(10px);
+      position: fixed; inset: 0; background: rgba(8, 10, 22, 0.86); backdrop-filter: blur(10px);
       display: flex; align-items: center; justify-content: center; z-index: 20;
-      opacity: 0; pointer-events: none; transition: opacity 0.35s ease; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 20px;
     }
     .modal-overlay.active { opacity: 1; pointer-events: all; }
 
     .modal-card {
-      max-width: 600px; width: 100%; background: rgba(25, 28, 60, 0.95);
-      border: 2px solid var(--joy-yellow); border-radius: 35px;
-      padding: 35px; text-align: center;
-      box-shadow: 0 0 60px var(--memory-glow);
-      transform: scale(0.9); transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-width: 600px; width: 100%; background: rgba(23, 27, 54, 0.96);
+      border: 2px solid var(--joy-yellow); border-radius: 32px;
+      padding: 32px; text-align: center;
+      box-shadow: 0 0 55px var(--memory-glow);
+      transform: scale(0.92); transition: transform 0.3s ease;
     }
     .modal-overlay.active .modal-card { transform: scale(1); }
 
-    .modal-card h2 { font-size: 2rem; color: var(--joy-yellow); margin-bottom: 10px; }
-    .modal-card p { font-size: 1.1rem; color: #e2e8f0; margin-bottom: 20px; line-height: 1.6; }
+    .modal-card h2 { font-size: 1.9rem; color: var(--joy-yellow); margin-bottom: 10px; }
+    .modal-card p { font-size: 1.08rem; color: #e2e8f0; margin-bottom: 20px; line-height: 1.6; }
 
     .media-frame {
       width: 100%; max-height: 360px; border-radius: 20px;
-      background: #000; margin-bottom: 25px; display: none; object-fit: contain;
-      border: 1px solid rgba(255,255,255,0.1);
+      background: #000; margin-bottom: 22px; display: none; object-fit: contain;
+      border: 1px solid rgba(255,255,255,0.12);
     }
     .media-frame.visible { display: block; }
 
     .close-btn {
-      background: var(--joy-yellow); color: #0f0c20; border: none;
-      padding: 12px 35px; border-radius: 999px; font-size: 1.1rem; font-weight: bold;
-      cursor: pointer; box-shadow: 0 0 20px var(--memory-glow); transition: transform 0.2s;
+      background: var(--joy-yellow); color: #12142b; border: none;
+      padding: 12px 32px; border-radius: 999px; font-size: 1.05rem; font-weight: bold;
+      cursor: pointer; transition: transform 0.2s;
     }
-    .close-btn:hover { transform: scale(1.08); }
+    .close-btn:hover { transform: scale(1.06); }
   </style>
 </head>
 <body>
+  <div class="hq-shelves"></div>
+  <div class="hq-console-grid"></div>
   <canvas id="snow-canvas"></canvas>
   <div class="mind-world-glow"></div>
 
   <div class="container">
     <header>
-      <h1>✨ مستودع ذكريات 2027 🔮</h1>
-      <p>أدخل مفتاح الذاكرة لتتوهج البلورة بطاقة الفرح (Joy) وتكشف عن لحظاتك بأسلوب Inside Out السحري.</p>
+      <h1>✨ بلورة ذكريات 2027 🔮</h1>
+      <p>اكتب كلمة السر من جوه المقر، والبلورة هتنور وتفتحلك اللي مستخبي.</p>
 
       <div class="countdown" id="countdown">
         <div class="time-box"><span id="days">00</span><small>يوم</small></div>
@@ -264,10 +286,9 @@
     </header>
 
     <section class="crystal-section">
-      <h2>🔮 مصفوفة الذكريات المركزية</h2>
+      <h2>🔮 بلورة الذكريات</h2>
 
-      <!-- البلورة التي تعمل كشاشة عرض -->
-      <div class="orb-container" id="orb-container" aria-label="بلورة الذكريات التفاعلية">
+      <div class="orb-container" id="orb-container" aria-label="بلورة الذكريات">
         <div class="crystal-orb" id="crystal-orb">
           <video id="orb-video" class="orb-screen" loop playsinline muted></video>
           <img id="orb-image" class="orb-screen" alt="صورة الذاكرة" />
@@ -277,31 +298,30 @@
       </div>
 
       <form class="password-box" id="crystal-password-form">
-        <input type="text" id="crystal-password-input" placeholder="أدخل كلمة السر..." autocomplete="off" required />
-        <button type="submit" class="glow-btn">استرجاع الذاكرة 🌟</button>
+        <input type="text" id="crystal-password-input" placeholder="اكتب كلمة السر..." autocomplete="off" required />
+        <button type="submit" class="glow-btn">افتح الذكرى 🌟</button>
       </form>
       <div class="auth-status" id="crystal-status"></div>
     </section>
   </div>
 
-  <!-- نافذة العرض المكبرة -->
   <div class="modal-overlay" id="modal">
     <div class="modal-card">
       <h2 id="modal-title"></h2>
       <p id="modal-text"></p>
       <video id="modal-video" class="media-frame" controls playsinline></video>
       <img id="modal-image" class="media-frame" alt="عرض الذاكرة" />
-      <button class="close-btn" id="close-modal">إغلاق المستودع</button>
+      <button class="close-btn" id="close-modal">اقفلها</button>
     </div>
   </div>
 
   <script>
     const secretOrbs = {
-      "2026": { title: "جوهر 2026 💛", text: "لحظات الفرح التي لا تُنسى.", videoSrc: "./lv_7712740937964784917_20261224171822.mp4" },
-      "6/6/2026": { title: "ذكرى 6/6/2026 💛", text: "طاقة وحماس لا يضاهى.", videoSrc: "./Snapchat-644298991.mp4" },
-      "17/2/2026": { title: "لحظة 17/2/2026 💛", text: "سكون ودفء الشتاء.", imageSrc: "./IMG_20260217_182952_1.jpg" },
-      "28/3/2026": { title: "ذكرى 28/3/2026 💛", text: "بدايات جديدة مشرقة.", imageSrc: "./IMG_20260328_174502.jpg" },
-      "13/4/2026": { title: "بهجة 13/4/2026 💛", text: "ضحكات ومغامرة.", videoSrc: "./lv_7566040660474645765_20260413225056.mp4" }
+      "2026": { title: "جوهر 2026 💛", text: "أيام حلوة مش بتتنسي.", videoSrc: "./lv_7712740937964784917_20261224171822.mp4" },
+      "6/6/2026": { title: "ذكرى 6/6/2026 💛", text: "كان يوم مليان طاقة.", videoSrc: "./Snapchat-644298991.mp4" },
+      "17/2/2026": { title: "لحظة 17/2/2026 💛", text: "هدوء ودفى من الآخر.", imageSrc: "./IMG_20260217_182952_1.jpg" },
+      "28/3/2026": { title: "ذكرى 28/3/2026 💛", text: "بداية رايقة.", imageSrc: "./IMG_20260328_174502.jpg" },
+      "13/4/2026": { title: "بهجة 13/4/2026 💛", text: "ضحك ومغامرة.", videoSrc: "./lv_7566040660474645765_20260413225056.mp4" }
     };
 
     const arabicDigitsMap = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
@@ -323,7 +343,7 @@
     function activateOrb(memory) {
       activeMemory = memory;
       crystalOrb.classList.add('joy-lit');
-      crystalStatus.textContent = '⚡ البلورة مشحونة بطاقة الفرح! اضغط عليها للمشاهدة.';
+      crystalStatus.textContent = 'نورت! دوس عليها عشان تشوفها.';
       crystalStatus.className = 'auth-status success';
 
       orbVideo.classList.remove('visible');
@@ -332,7 +352,7 @@
 
       if (memory.videoSrc) {
         orbVideo.src = memory.videoSrc;
-        orbVideo.play().catch(() => console.log('Autoplay blocked'));
+        orbVideo.play().catch(() => {});
         orbVideo.classList.add('visible');
       } else if (memory.imageSrc) {
         orbImage.src = memory.imageSrc;
@@ -354,7 +374,7 @@
       e.preventDefault();
       const matched = normalizedOrbs[normalizeText(crystalInput.value)];
       if (!matched) {
-        crystalStatus.textContent = '❌ مفتاح الذاكرة غير صحيح.';
+        crystalStatus.textContent = 'لا مش دي، جرب كلمة تانية.';
         crystalStatus.className = 'auth-status error';
         resetOrb();
       } else {
@@ -409,10 +429,10 @@
     function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
     resize();
     window.addEventListener('resize', resize);
-    for (let i = 0; i < 100; i++) flakes.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 3 + 1, speed: Math.random() * 1.5 + 0.5, drift: Math.random() * 0.4 - 0.2 });
+    for (let i = 0; i < 90; i++) flakes.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 2.8 + 1, speed: Math.random() * 1.4 + 0.4, drift: Math.random() * 0.4 - 0.2 });
     function drawSnow() {
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = 'rgba(255, 230, 109, 0.3)'; // ثلج متلألئ بلون البلورة
+      ctx.fillStyle = 'rgba(255, 230, 109, 0.28)';
       ctx.beginPath();
       flakes.forEach((f) => {
         ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
