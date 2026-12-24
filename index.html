@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #1b365d;
+            --bg-bottom: #08111e;
+            --gold: #fbbf24;
+            --card-bg: rgba(255, 252, 247, 0.96);
+            --text-dark: #1e293b;
+            --accent: #b91c1c;
+            --pine: #15803d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom) 80%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 18px 60px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* تساقط الثلج */
+        .snow-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .flake {
+            position: absolute;
+            top: -12px;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px) translateX(0);
+            }
+            100% {
+                transform: translateY(108vh) translateX(28px);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        header h1 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: clamp(2.8rem, 8vw, 4.6rem);
+            color: var(--gold);
+            text-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+        }
+
+        /* شجرة الكريسماس والصور فوقها */
+        .tree-section {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 10px;
+        }
+
+        .star {
+            font-size: 2.6rem;
+            filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9));
+            margin-bottom: -14px;
+            z-index: 3;
+        }
+
+        .tree-body {
+            width: 100%;
+            background: linear-gradient(180deg, rgba(21, 128, 61, 0.35), rgba(20, 83, 45, 0.65));
+            border: 2px solid rgba(251, 191, 36, 0.45);
+            border-radius: 36px 36px 24px 24px;
+            padding: 28px 20px 24px;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .gallery {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* لو صورة واحدة بس، خليها تاخد عرض مريح في النص */
+        .gallery.single-photo .photo-frame {
+            max-width: 300px;
+        }
+
+        .photo-frame {
+            background: #ffffff;
+            padding: 10px 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 215px;
+            transition: transform 0.25s ease;
+        }
+
+        .photo-frame:nth-child(odd) {
+            transform: rotate(-2deg);
+        }
+
+        .photo-frame:nth-child(even) {
+            transform: rotate(2deg);
+        }
+
+        .photo-frame:hover {
+            transform: rotate(0deg) scale(1.03);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .trunk {
+            width: 86px;
+            height: 36px;
+            background: linear-gradient(180deg, #78350f, #451a03);
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        /* كارت التهنئة العام تحت الشجرة */
+        .greeting-card {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border-radius: 24px;
+            padding: 38px 30px;
+            text-align: center;
+            border: 3px solid var(--gold);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+            direction: ltr;
+        }
+
+        .greeting-card h2 {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: clamp(2.1rem, 6vw, 3rem);
+            color: var(--accent);
+            margin-bottom: 14px;
+        }
+
+        .greeting-card p {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            margin-bottom: 22px;
+        }
+
+        .signature {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 2rem;
+            color: var(--pine);
+        }
+    </style>
+</head>
+<body>
+    <div class="snow-bg" id="snowBg"></div>
+
+    <div class="container">
+        <header>
+            <h1>New Year 2027</h1>
+            <p>أحلى الذكريات وبداية سنة جديدة</p>
+        </header>
+
+        <section class="tree-section">
+            <div class="star">⭐</div>
+            <div class="tree-body">
+                <!-- لو معاك صورة واحدة بس، امسح الـ photo-frame التاني وسيب كلاس single-photo على gallery -->
+                <div class="gallery" id="gallery">
+                    <div class="photo-frame">
+                        <img src="photo1.jpg" alt="Memory 1">
+                    </div>
+                    <div class="photo-frame">
+                        <img src="photo2.jpg" alt="Memory 2">
+                    </div>
+                </div>
+            </div>
+            <div class="trunk"></div>
+        </section>
+
+        <main class="greeting-card">
+            <h2>Happy New Year 2027!</h2>
+            <p>
+                Wishing everyone a wonderful 2027 ahead. May you achieve everything you wish for,
+                make all your dreams come true, and live the happiest moments with the people you love.
+            </p>
+            <div class="signature">— BSM</div>
+        </main>
+    </div>
+
+    <script>
+        const snowBg = document.getElementById("snowBg");
+        const flakeCount = 45;
+
+        for (let i = 0; i < flakeCount; i++) {
+            const flake = document.createElement("div");
+            flake.className = "flake";
+            const size = Math.random() * 7 + 3;
+            flake.style.width = `${size}px`;
+            flake.style.height = `${size}px`;
+            flake.style.left = `${Math.random() * 100}%`;
+            flake.style.opacity = (Math.random() * 0.6 + 0.25).toFixed(2);
+            flake.style.animationDuration = `${Math.random() * 6 + 5}s`;
+            flake.style.animationDelay = `${Math.random() * 5}s`;
+            snowBg.appendChild(flake);
+        }
+
+        // ضبط تلقائي لو فيه صورة واحدة بس
+        const gallery = document.getElementById("gallery");
+        const frames = gallery.querySelectorAll(".photo-frame");
+        if (frames.length === 1) {
+            gallery.classList.add("single-photo");
+        }
+    </script>
+</body>
+</html>
