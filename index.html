@@ -487,7 +487,7 @@
       max-height: 320px;
       border-radius: 16px;
       background: #07090f;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       display: none;
     }
 
@@ -498,6 +498,13 @@
     .modal-video.visible,
     .modal-image.visible {
       display: block;
+    }
+
+    .media-error {
+      font-size: 0.9rem;
+      color: #ffccd5;
+      margin-bottom: 16px;
+      min-height: 20px;
     }
 
     .close-btn {
@@ -693,8 +700,9 @@
       <div class="modal-orb-preview"></div>
       <h2 id="modal-title"></h2>
       <p id="modal-text"></p>
-      <video id="modal-video" class="modal-video" controls playsinline></video>
+      <video id="modal-video" class="modal-video" controls playsinline preload="metadata" crossorigin="anonymous"></video>
       <img id="modal-image" class="modal-image" alt="صورة الذكرى" />
+      <div id="media-error" class="media-error"></div>
       <button class="close-btn" id="close-modal">إغلاق البلورة</button>
     </div>
   </div>
@@ -848,7 +856,39 @@
     const modalText = document.getElementById('modal-text');
     const modalVideo = document.getElementById('modal-video');
     const modalImage = document.getElementById('modal-image');
+    const mediaError = document.getElementById('media-error');
     const closeBtn = document.getElementById('close-modal');
+
+    let videoCandidates = [];
+    let videoCandidateIndex = 0;
+
+    function buildVideoCandidates(src) {
+      if (!src) return [];
+      const cleanName = src.replace(/^\.?\//, '');
+      return [
+        src,
+        `./${cleanName}`,
+        `./videos/${cleanName}`,
+        `./assets/${cleanName}`,
+        `https://raw.githubusercontent.com/basemdev/Poject-for-Christmas/main/${encodeURI(cleanName)}`
+      ];
+    }
+
+    modalVideo.addEventListener('error', () => {
+      videoCandidateIndex += 1;
+      if (videoCandidateIndex < videoCandidates.length) {
+        modalVideo.src = videoCandidates[videoCandidateIndex];
+        modalVideo.load();
+        modalVideo.play().catch(() => {});
+        return;
+      }
+      mediaError.textContent =
+        'تعذر تحميل الفيديو — تأكد إن الملف مرفوع في الـ repo بنفس الاسم وصيغة MP4 (H.264) ومش Git LFS.';
+    });
+
+    modalVideo.addEventListener('loadedmetadata', () => {
+      mediaError.textContent = '';
+    });
 
     function fadeOutCrystalOrb() {
       const orb = document.getElementById('crystal-orb');
@@ -869,14 +909,21 @@
       modalCard.style.setProperty('--active-glow', glow);
       modalTitle.textContent = title;
       modalText.textContent = text;
+      mediaError.textContent = '';
 
       if (videoSrc) {
-        modalVideo.src = videoSrc;
+        videoCandidates = buildVideoCandidates(videoSrc);
+        videoCandidateIndex = 0;
         modalVideo.classList.add('visible');
+        modalVideo.src = videoCandidates[0];
+        modalVideo.load();
         modalVideo.play().catch(() => {});
       } else {
+        videoCandidates = [];
+        videoCandidateIndex = 0;
         modalVideo.pause();
         modalVideo.removeAttribute('src');
+        modalVideo.load();
         modalVideo.classList.remove('visible');
       }
 
@@ -929,7 +976,6 @@
     });
 
     // 4.5 بلورة الذكريات (باسووردات مرنة + فيديو أو صورة لكل باسوورد)
-    // ملاحظة: لو الملفات على GitHub لها أسماء مختلفة عن المذكورة هنا، عدّل المسار في imageSrc/videoSrc فقط.
     const secretOrbs = {
       "2026": {
         title: "ذكريات 2026 💛",
