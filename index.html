@@ -243,14 +243,12 @@
       filter: blur(2px);
     }
 
-    /* توهج Joy الأصفر عند نجاح الباسوورد */
     .crystal-orb.joy-lit {
       background: radial-gradient(circle at 30% 28%, #ffffff 0%, #ffd166 42%, #b57c00 100%);
       box-shadow: 0 0 45px rgba(255, 209, 102, 0.9), 0 0 95px rgba(255, 209, 102, 0.65);
       transform: scale(1.06);
     }
 
-    /* أنيميشن انطفاء البلورة بعد الإغلاق */
     .crystal-orb.fading-out {
       animation: orbFadeOut 1.1s ease forwards, float 4.5s ease-in-out 1.1s infinite;
     }
@@ -487,7 +485,7 @@
       max-height: 320px;
       border-radius: 16px;
       background: #07090f;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       display: none;
     }
 
@@ -498,6 +496,13 @@
     .modal-video.visible,
     .modal-image.visible {
       display: block;
+    }
+
+    .media-error {
+      color: #ff758f;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      min-height: 20px;
     }
 
     .close-btn {
@@ -630,8 +635,6 @@
 </head>
 <body>
   <canvas id="snow-canvas"></canvas>
-
-  <!-- أضواء الكريسماس -->
   <div class="christmas-lights" id="lights"></div>
 
   <div class="container">
@@ -652,7 +655,6 @@
     <main class="memory-vault" id="vault"></main>
     <p class="hint">دوس على أي بلورة لسماع نغمتها وفتح الرسالة</p>
 
-    <!-- بلورة الذكريات (باسوورد + فيديو/صورة) -->
     <section class="crystal-section" id="crystal-memory-section">
       <h2>🔮 بلورة الذكريات</h2>
       <p>
@@ -673,7 +675,6 @@
       <div class="auth-status" id="crystal-status"></div>
     </section>
 
-    <!-- قسم الشجرة والهدايا -->
     <section id="gifts-section" class="gifts-container">
       <h2>🎄 سيب هديتك ورسالتك لغيرك 🎁</h2>
       <p class="subtitle">اختار شكل وحجم ولون هديتك، واكتب نصيحة أو رسالة مجهولة تتحفظ تحت الشجرة لـ 2027.</p>
@@ -693,8 +694,9 @@
       <div class="modal-orb-preview"></div>
       <h2 id="modal-title"></h2>
       <p id="modal-text"></p>
-      <video id="modal-video" class="modal-video" controls playsinline></video>
+      <video id="modal-video" class="modal-video" controls playsinline preload="metadata"></video>
       <img id="modal-image" class="modal-image" alt="صورة الذكرى" />
+      <div class="media-error" id="media-error"></div>
       <button class="close-btn" id="close-modal">إغلاق البلورة</button>
     </div>
   </div>
@@ -816,7 +818,7 @@
       }
     ];
 
-    // 3. تشغيل صوت بلوري هادي باستخدام Web Audio API
+    // 3. صوت بلوري هادئ
     let audioCtx = null;
     function playChime(freq) {
       if (!audioCtx) {
@@ -840,7 +842,7 @@
       osc.stop(now + 1.15);
     }
 
-    // 4. رسم البلورات داخل المستودع
+    // 4. نافذة البلورات + فحص تحميل الفيديو/الصورة
     const vault = document.getElementById('vault');
     const modal = document.getElementById('modal');
     const modalCard = document.getElementById('modal-card');
@@ -848,6 +850,7 @@
     const modalText = document.getElementById('modal-text');
     const modalVideo = document.getElementById('modal-video');
     const modalImage = document.getElementById('modal-image');
+    const mediaError = document.getElementById('media-error');
     const closeBtn = document.getElementById('close-modal');
 
     function fadeOutCrystalOrb() {
@@ -869,14 +872,20 @@
       modalCard.style.setProperty('--active-glow', glow);
       modalTitle.textContent = title;
       modalText.textContent = text;
+      mediaError.textContent = '';
 
       if (videoSrc) {
+        modalImage.removeAttribute('src');
+        modalImage.classList.remove('visible');
+
         modalVideo.src = videoSrc;
         modalVideo.classList.add('visible');
+        modalVideo.load();
         modalVideo.play().catch(() => {});
       } else {
         modalVideo.pause();
         modalVideo.removeAttribute('src');
+        modalVideo.load();
         modalVideo.classList.remove('visible');
       }
 
@@ -884,13 +893,23 @@
         modalImage.src = imageSrc;
         modalImage.alt = title;
         modalImage.classList.add('visible');
-      } else {
+      } else if (!videoSrc) {
         modalImage.removeAttribute('src');
         modalImage.classList.remove('visible');
       }
 
       modal.classList.add('active');
     }
+
+    modalVideo.addEventListener('error', () => {
+      if (!modalVideo.getAttribute('src')) return;
+      mediaError.textContent = `تعذر تحميل الفيديو (${modalVideo.getAttribute('src')}). تأكد من رفعه بنفس الاسم في المستودع وعمل Commit changes.`;
+    });
+
+    modalImage.addEventListener('error', () => {
+      if (!modalImage.getAttribute('src')) return;
+      mediaError.textContent = `تعذر تحميل الصورة (${modalImage.getAttribute('src')}). تأكد من رفعه بنفس الاسم في المستودع وعمل Commit changes.`;
+    });
 
     function closeMemoryModal() {
       modal.classList.remove('active');
@@ -928,8 +947,7 @@
       if (e.target === modal) closeMemoryModal();
     });
 
-    // 4.5 بلورة الذكريات (باسووردات مرنة + فيديو أو صورة لكل باسوورد)
-    // غيّر أسماء الملفات (video_*.mp4 و photo_17_2_2026.jpg) لأسماء ملفاتك الفعلية جنب index.html
+    // 4.5 بلورة الذكريات (محدثة حسب كلامك: 28/3/2026 و 17/2/2026 صور، والباقي فيديوهات)
     const secretOrbs = {
       "2026": {
         title: "ذكريات 2026 💛",
@@ -946,20 +964,20 @@
         text: "فيديو ذكرى 21/4/2026.",
         videoSrc: "./video_21_4_2026.mp4"
       },
+      "13/4/2026": {
+        title: "ذكرى 13/4/2026 💛",
+        text: "فيديو ذكرى 13/4/2026.",
+        videoSrc: "./video_13_4_2026.mp4"
+      },
       "28/3/2026": {
         title: "ذكرى 28/3/2026 💛",
-        text: "فيديو ذكرى 28/3/2026.",
-        videoSrc: "./video_28_3_2026.mp4"
+        text: "صورة ذكرى 28/3/2026.",
+        imageSrc: "./photo_28_3_2026.jpg"
       },
       "17/2/2026": {
         title: "ذكرى 17/2/2026 💛",
         text: "صورة ذكرى 17/2/2026.",
         imageSrc: "./photo_17_2_2026.jpg"
-      },
-      "13/4/2026": {
-        title: "ذكرى 13/4/2026 💛",
-        text: "فيديو ذكرى 13/4/2026.",
-        videoSrc: "./video_13_4_2026.mp4"
       }
     };
 
@@ -1090,7 +1108,7 @@
     }
     drawSnow();
 
-    // 7. الشجرة والهدايا التفاعلية (مجهولة + ملكية على نفس الجهاز)
+    // 7. الشجرة والهدايا التفاعلية
     const openFormBtn = document.getElementById('open-gift-form-btn');
     const giftModal = document.getElementById('gift-modal');
     const closeGiftModal = document.getElementById('close-gift-modal');
