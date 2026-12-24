@@ -1,5 +1,5 @@
 
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -224,6 +224,7 @@
       height: 145px;
       border-radius: 50%;
       position: relative;
+      cursor: pointer;
       background: radial-gradient(circle at 30% 28%, #f8fafc 0%, #64748b 45%, #1e293b 100%);
       box-shadow: 0 0 24px rgba(148, 163, 184, 0.35), inset 0 -12px 28px rgba(0, 0, 0, 0.55);
       transition: background 0.6s ease, box-shadow 0.6s ease, transform 0.35s ease;
@@ -626,13 +627,13 @@
     <section class="crystal-section" id="crystal-memory-section">
       <h2>🔮 بلورة الذكريات</h2>
       <p>
-        البلورة رمادية طول ما هي مقفولة. اكتب الباسوورد الصح عشان تنور بلون <strong>Joy</strong> الأصفر وتفتح الفيديو الخاص بيها.
+        البلورة رمادية طول ما هي مقفولة. اكتب الباسوورد الصح عشان تنور بلون <strong>Joy</strong> الأصفر وتفتح الذكرى.
       </p>
       <div class="crystal-orb" id="crystal-orb" aria-label="بلورة الذكريات"></div>
 
       <form class="password-box" id="crystal-password-form">
         <input
-          type="password"
+          type="text"
           id="crystal-password-input"
           placeholder="اكتب الباسوورد..."
           autocomplete="off"
@@ -873,22 +874,19 @@
     });
 
     // 4.5 بلورة الذكريات (باسووردات متعددة + فيديو لكل باسوورد)
-    // ملاحظة: القيم التالية SHA-256 hashes (مثال: باسوورد "2027" هو 5567b14b347a9942a8b1a1c3f1c7b... — استبدلها بالـ hashes الحقيقية)
     const secretOrbs = {
-      "5567b14b347a9942a8b1a1c3f1c7b59a74263a2a1f4a334574e47d42e27d6b1b": {
-        title: "ذكرى 2027 💛",
-        text: "فتحت البلورة بنجاح! ده الفيديو الخاص بالباسوورد ده.",
+      "12/6/2025": {
+        title: "ذكرى 12/6/2025 💛",
+        text: "فتحت البلورة ونورت! دي الذكرى المخبأة للباسوورد ده.",
         videoSrc: "./lv_7712740937964784917_20261224171822.mp4"
       }
+      // مثال لإضافة باسوورد تاني:
+      // "25/12/2026": {
+      //   title: "ذكرى الكريسماس 🎄",
+      //   text: "فيديو خاص بيوم الكريسماس.",
+      //   videoSrc: "./christmas.mp4"
+      // }
     };
-
-    async function sha256Hex(value) {
-      const data = new TextEncoder().encode(value.trim());
-      const digest = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join('');
-    }
 
     const crystalForm = document.getElementById('crystal-password-form');
     const crystalInput = document.getElementById('crystal-password-input');
@@ -908,11 +906,10 @@
       });
     });
 
-    crystalForm.addEventListener('submit', async (e) => {
+    crystalForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const entered = crystalInput.value;
-      const hash = await sha256Hex(entered);
-      const matched = secretOrbs[hash];
+      const entered = crystalInput.value.trim();
+      const matched = secretOrbs[entered];
 
       if (!matched) {
         crystalStatus.textContent = 'الباسوورد ده مش مرتبط بأي ذكرى.';
@@ -924,7 +921,7 @@
 
       unlockedMemory = matched;
       crystalOrb.classList.add('joy-lit');
-      crystalStatus.textContent = 'نورت بلون Joy! دوس على البلورة في أي وقت أو شوف الفيديو.';
+      crystalStatus.textContent = 'نورت بلون Joy! دوس على البلورة في أي وقت أو شوف الذكرى.';
       crystalStatus.className = 'auth-status success';
       playChime(880);
       openMemoryModal({
