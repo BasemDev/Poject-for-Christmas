@@ -287,15 +287,6 @@
     .gift-ribbon-v { width: 18%; height: 100%; }
     .gift-ribbon-h { height: 18%; width: 100%; }
 
-    .gift-sender-tag {
-      font-size: 0.78rem;
-      color: #e2e8f0;
-      max-width: 96px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .glow-btn {
       background: linear-gradient(135deg, #3b82f6, #8b5cf6);
       color: #fff;
@@ -439,7 +430,6 @@
       color: #e2e8f0;
     }
 
-    #gift-form input[type="text"],
     #gift-form textarea,
     #gift-form select {
       width: 100%;
@@ -485,6 +475,22 @@
       white-space: pre-wrap;
       color: #e2e8f0;
     }
+
+    .delete-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: opacity 0.2s;
+    }
+    .delete-btn:hover {
+      opacity: 0.9;
+    }
   </style>
 </head>
 <body>
@@ -513,8 +519,8 @@
 
     <!-- قسم الشجرة والهدايا -->
     <section id="gifts-section" class="gifts-container">
-      <h2>🎄 سيب هديتك ورسالتك تحت الشجرة 🎁</h2>
-      <p class="subtitle">اختار شكل وحجم ولون هديتك، واكتب كلمتك عشان تتحفظ تحت الشجرة لـ 2027.</p>
+      <h2>🎄 سيب هديتك ورسالتك لغيرك 🎁</h2>
+      <p class="subtitle">اختار شكل وحجم ولون هديتك، واكتب نصيحة أو رسالة مجهولة تتحفظ تحت الشجرة لـ 2027.</p>
 
       <div class="tree-area">
         <div class="christmas-tree">🎄</div>
@@ -542,11 +548,8 @@
       <h3>صمّم هديتك</h3>
 
       <form id="gift-form">
-        <label for="sender-name">اسمك (أو لقبك):</label>
-        <input type="text" id="sender-name" placeholder="مثلاً: باسم" required>
-
-        <label for="sender-message">رسالتك:</label>
-        <textarea id="sender-message" rows="3" placeholder="اكتب رسالتك أو ذكرى حلوة..." required></textarea>
+        <label for="sender-message">نصيحتك أو رسالتك (مجهولة):</label>
+        <textarea id="sender-message" rows="4" placeholder="اكتب نصيحة أو كلمة حلوة لغيرك..." required></textarea>
 
         <div class="customize-row">
           <div>
@@ -586,8 +589,11 @@
   <div id="read-gift-modal" class="gift-modal hidden">
     <div class="gift-modal-content read-content">
       <button type="button" id="close-read-modal" class="gift-close-btn" aria-label="إغلاق">×</button>
-      <h3 id="read-sender-name"></h3>
+      <h3>🎁 نصيحة مجهولة</h3>
       <p id="read-sender-message"></p>
+      <div>
+        <button type="button" id="delete-gift-btn" class="delete-btn">حذف الهدية 🗑️</button>
+      </div>
     </div>
   </div>
 
@@ -781,7 +787,7 @@
     }
     drawSnow();
 
-    // 7. الشجرة والهدايا التفاعلية (حفظ محلي مؤقت)
+    // 7. الشجرة والهدايا التفاعلية (مجهولة + حذف)
     const openFormBtn = document.getElementById('open-gift-form-btn');
     const giftModal = document.getElementById('gift-modal');
     const closeGiftModal = document.getElementById('close-gift-modal');
@@ -790,8 +796,11 @@
 
     const readModal = document.getElementById('read-gift-modal');
     const closeReadModal = document.getElementById('close-read-modal');
-    const readSenderName = document.getElementById('read-sender-name');
     const readSenderMessage = document.getElementById('read-sender-message');
+    const deleteGiftBtn = document.getElementById('delete-gift-btn');
+
+    let gifts = JSON.parse(localStorage.getItem('christmas_gifts_2027')) || [];
+    let activeGiftIndex = null;
 
     openFormBtn.addEventListener('click', () => giftModal.classList.remove('hidden'));
     closeGiftModal.addEventListener('click', () => giftModal.classList.add('hidden'));
@@ -804,11 +813,9 @@
       if (e.target === readModal) readModal.classList.add('hidden');
     });
 
-    let gifts = JSON.parse(localStorage.getItem('christmas_gifts_2027')) || [];
-
     function renderGifts() {
       giftsDisplay.innerHTML = '';
-      gifts.forEach((gift) => {
+      gifts.forEach((gift, index) => {
         const item = document.createElement('div');
         item.className = 'gift-item';
 
@@ -817,7 +824,7 @@
         box.className = `gift-box ${gift.size} ${gift.shape}`;
         box.style.backgroundColor = gift.color;
         box.style.setProperty('--ribbon-color', gift.ribbonColor);
-        box.setAttribute('aria-label', `هدية من ${gift.name}`);
+        box.setAttribute('aria-label', 'نصيحة مجهولة');
         box.innerHTML = `
           <div class="gift-ribbon-v"></div>
           <div class="gift-ribbon-h"></div>
@@ -825,26 +832,29 @@
 
         box.addEventListener('click', () => {
           playChime(740);
-          readSenderName.textContent = `🎁 رسالة من: ${gift.name}`;
+          activeGiftIndex = index;
           readSenderMessage.textContent = gift.message;
           readModal.classList.remove('hidden');
         });
 
-        const tag = document.createElement('span');
-        tag.className = 'gift-sender-tag';
-        tag.textContent = gift.name;
-
         item.appendChild(box);
-        item.appendChild(tag);
         giftsDisplay.appendChild(item);
       });
     }
+
+    deleteGiftBtn.addEventListener('click', () => {
+      if (activeGiftIndex === null) return;
+      gifts.splice(activeGiftIndex, 1);
+      localStorage.setItem('christmas_gifts_2027', JSON.stringify(gifts));
+      activeGiftIndex = null;
+      readModal.classList.add('hidden');
+      renderGifts();
+    });
 
     giftForm.addEventListener('submit', (e) => {
       e.preventDefault();
 
       const newGift = {
-        name: document.getElementById('sender-name').value.trim(),
         message: document.getElementById('sender-message').value.trim(),
         color: document.getElementById('gift-color').value,
         ribbonColor: document.getElementById('ribbon-color').value,
