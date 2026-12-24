@@ -15,13 +15,7 @@
             --accent: #b91c1c;
             --pine: #15803d;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             min-height: 100vh;
             font-family: 'Cairo', sans-serif;
@@ -36,31 +30,77 @@
         }
 
         /* تساقط الثلج */
-        .snow-bg {
+        .snow-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+        .flake { position: absolute; top: -12px; background: #ffffff; border-radius: 50%; animation: snowfall linear infinite; }
+        @keyframes snowfall {
+            0% { transform: translateY(-10px) translateX(0); }
+            100% { transform: translateY(108vh) translateX(28px); }
+        }
+
+        /* شاشة البازل (الميني جيم) */
+        #puzzle-overlay {
             position: fixed;
             inset: 0;
+            background: radial-gradient(circle at center, #1b365d, #08111e);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #puzzle-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
             pointer-events: none;
-            overflow: hidden;
-            z-index: 0;
+        }
+        .puzzle-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .puzzle-subtitle {
+            color: #cbd5e1;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 110px);
+            grid-template-rows: repeat(2, 110px);
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 12px;
+            border-radius: 16px;
+            border: 2px solid rgba(251, 191, 36, 0.4);
+        }
+        .puzzle-piece {
+            background: linear-gradient(135deg, #15803d, #166534);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        .puzzle-piece:hover { transform: scale(1.04); }
+        .puzzle-piece.selected {
+            background: var(--accent);
+            transform: scale(0.95);
+            box-shadow: 0 0 15px var(--gold);
         }
 
-        .flake {
-            position: absolute;
-            top: -12px;
-            background: #ffffff;
-            border-radius: 50%;
-            animation: snowfall linear infinite;
-        }
-
-        @keyframes snowfall {
-            0% {
-                transform: translateY(-10px) translateX(0);
-            }
-            100% {
-                transform: translateY(108vh) translateX(28px);
-            }
-        }
-
+        /* المحتوى الأساسي */
         .container {
             width: 100%;
             max-width: 780px;
@@ -70,12 +110,16 @@
             gap: 32px;
             position: relative;
             z-index: 1;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        header {
-            text-align: center;
-        }
-
+        header { text-align: center; }
         header h1 {
             font-family: 'Mountains of Christmas', cursive;
             font-size: clamp(2.8rem, 8vw, 4.6rem);
@@ -83,13 +127,9 @@
             text-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
             margin-bottom: 6px;
         }
+        header p { color: #cbd5e1; font-size: 1.05rem; }
 
-        header p {
-            color: #cbd5e1;
-            font-size: 1.05rem;
-        }
-
-        /* شجرة الكريسماس والصور فوقها */
+        /* شجرة الكريسماس والصور */
         .tree-section {
             position: relative;
             width: 100%;
@@ -99,25 +139,34 @@
             align-items: center;
             padding-top: 10px;
         }
-
         .star {
-            font-size: 2.6rem;
+            font-size: 3.2rem;
             filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9));
-            margin-bottom: -14px;
+            margin-bottom: -18px;
             z-index: 3;
+            cursor: pointer;
+            transition: transform 0.2s;
+            user-select: none;
         }
+        .star:hover { transform: scale(1.25) rotate(15deg); }
+        .star:active { transform: scale(0.9); }
 
         .tree-body {
             width: 100%;
             background: linear-gradient(180deg, rgba(21, 128, 61, 0.35), rgba(20, 83, 45, 0.65));
             border: 2px solid rgba(251, 191, 36, 0.45);
             border-radius: 36px 36px 24px 24px;
-            padding: 28px 20px 24px;
+            padding: 36px 20px 28px;
             box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 18px;
+        }
+        .hint-text {
+            font-size: 0.85rem;
+            color: var(--gold);
+            opacity: 0.9;
         }
 
         .gallery {
@@ -125,43 +174,72 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 16px;
+            gap: 20px;
             flex-wrap: wrap;
         }
 
-        /* لو صورة واحدة بس، خليها تاخد عرض مريح في النص */
-        .gallery.single-photo .photo-frame {
-            max-width: 300px;
+        /* تأثير قلب الصورة (Flip Card) */
+        .flip-card {
+            background-color: transparent;
+            width: 215px;
+            height: 230px;
+            perspective: 1000px;
+            cursor: pointer;
         }
+        .flip-card:nth-child(odd) { transform: rotate(-2deg); }
+        .flip-card:nth-child(even) { transform: rotate(2deg); }
+        .flip-card:hover { transform: rotate(0deg) scale(1.03); transition: transform 0.25s ease; }
 
-        .photo-frame {
-            background: #ffffff;
-            padding: 10px 10px 20px;
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
             border-radius: 8px;
             box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+        }
+        .flip-card-front {
+            background: #ffffff;
+            padding: 10px 10px 24px;
+        }
+        .flip-card-front img {
             width: 100%;
-            max-width: 215px;
-            transition: transform 0.25s ease;
-        }
-
-        .photo-frame:nth-child(odd) {
-            transform: rotate(-2deg);
-        }
-
-        .photo-frame:nth-child(even) {
-            transform: rotate(2deg);
-        }
-
-        .photo-frame:hover {
-            transform: rotate(0deg) scale(1.03);
-        }
-
-        .photo-frame img {
-            width: 100%;
-            height: 190px;
+            height: 100%;
             object-fit: cover;
             border-radius: 4px;
             display: block;
+        }
+        .flip-card-back {
+            background: linear-gradient(135deg, #fffcf7, #fef3c7);
+            color: var(--text-dark);
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            border: 2px solid var(--gold);
+        }
+        .flip-card-back h3 {
+            color: var(--accent);
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+        .flip-card-back p {
+            font-size: 0.9rem;
+            line-height: 1.5;
         }
 
         .trunk {
@@ -172,7 +250,7 @@
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
         }
 
-        /* كارت التهنئة العام تحت الشجرة */
+        /* كارت التهنئة */
         .greeting-card {
             width: 100%;
             max-width: 650px;
@@ -185,46 +263,76 @@
             box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
             direction: ltr;
         }
-
         .greeting-card h2 {
             font-family: 'Mountains of Christmas', cursive;
             font-size: clamp(2.1rem, 6vw, 3rem);
             color: var(--accent);
             margin-bottom: 14px;
         }
+        .greeting-card p { font-size: 1.15rem; line-height: 1.8; margin-bottom: 22px; }
+        .signature { font-family: 'Mountains of Christmas', cursive; font-size: 2rem; color: var(--pine); }
 
-        .greeting-card p {
-            font-size: 1.15rem;
-            line-height: 1.8;
-            margin-bottom: 22px;
+        /* جزيئات فرقعة النجوم */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.2rem;
+            z-index: 1000;
+            animation: explode 0.8s ease-out forwards;
         }
-
-        .signature {
-            font-family: 'Mountains of Christmas', cursive;
-            font-size: 2rem;
-            color: var(--pine);
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
         }
     </style>
 </head>
 <body>
+
     <div class="snow-bg" id="snowBg"></div>
 
-    <div class="container">
+    <!-- شاشة اللغز -->
+    <div id="puzzle-overlay">
+        <div class="puzzle-title">🎄 لغز السنة الجديدة 🎄</div>
+        <div class="puzzle-subtitle">اضغط على المربعات لتبديل أماكنها ورتب الرقم: <b>2027</b></div>
+        <div class="puzzle-grid" id="puzzleGrid"></div>
+    </div>
+
+    <!-- الموقع الأساسي -->
+    <div class="container" id="mainContainer">
         <header>
             <h1>New Year 2027</h1>
-            <p>أحلى الذكريات وبداية سنة جديدة</p>
+            <p>ذكرى</p>
         </header>
 
         <section class="tree-section">
-            <div class="star">⭐</div>
+            <div class="star" id="mainStar" title="اضغط عليا!">⭐</div>
             <div class="tree-body">
-                <!-- لو معاك صورة واحدة بس، امسح الـ photo-frame التاني وسيب كلاس single-photo على gallery -->
+                <div class="hint-text">✨ اضغط على النجمة أو الصور ✨</div>
                 <div class="gallery" id="gallery">
-                    <div class="photo-frame">
-                        <img src="photo1.jpg" alt="Memory 1">
+                    <!-- الصورة الأولى (تقدر تغير الصورة والكلام اللي وراها هنا) -->
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <img src="photo1.jpg" alt="Memory 1">
+                            </div>
+                            <div class="flip-card-back">
+                                <h3>ذكرى رقم 1</h3>
+                                <p>هنا تقدر تكتب الحكاية أو التاريخ الخاص بالصورة الأولى!</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="photo-frame">
-                        <img src="photo2.jpg" alt="Memory 2">
+
+                    <!-- الصورة الثانية (تقدر تغير الصورة والكلام اللي وراها هنا) -->
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <img src="photo2.jpg" alt="Memory 2">
+                            </div>
+                            <div class="flip-card-back">
+                                <h3>ذكرى رقم 2</h3>
+                                <p>وهنا تكتب كلام يعبر عن الصورة التانية!</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -234,18 +342,16 @@
         <main class="greeting-card">
             <h2>Happy New Year 2027!</h2>
             <p>
-                Wishing everyone a wonderful 2027 ahead. May you achieve everything you wish for,
-                make all your dreams come true, and live the happiest moments with the people you love.
+                Wishing everyone a wonderful 2027 ahead. May you achieve everything you wish for, make all your dreams come true, and live the happiest moments with the people you love.
             </p>
             <div class="signature">— BSM</div>
         </main>
     </div>
 
     <script>
+        // 1. تساقط الثلج
         const snowBg = document.getElementById("snowBg");
-        const flakeCount = 45;
-
-        for (let i = 0; i < flakeCount; i++) {
+        for (let i = 0; i < 45; i++) {
             const flake = document.createElement("div");
             flake.className = "flake";
             const size = Math.random() * 7 + 3;
@@ -258,12 +364,73 @@
             snowBg.appendChild(flake);
         }
 
-        // ضبط تلقائي لو فيه صورة واحدة بس
-        const gallery = document.getElementById("gallery");
-        const frames = gallery.querySelectorAll(".photo-frame");
-        if (frames.length === 1) {
-            gallery.classList.add("single-photo");
+        // 2. لعبة البازل (رتب 2027)
+        const targetOrder = ['2', '0', '2', '7'];
+        let currentOrder = ['7', '2', '0', '2']; // متلخبطة
+        let selectedIdx = null;
+        const puzzleGrid = document.getElementById('puzzleGrid');
+        const puzzleOverlay = document.getElementById('puzzle-overlay');
+        const mainContainer = document.getElementById('mainContainer');
+
+        function renderPuzzle() {
+            puzzleGrid.innerHTML = '';
+            currentOrder.forEach((num, idx) => {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece' + (selectedIdx === idx ? ' selected' : '');
+                piece.textContent = num;
+                piece.onclick = () => handlePieceClick(idx);
+                puzzleGrid.appendChild(piece);
+            });
         }
+
+        function handlePieceClick(idx) {
+            if (selectedIdx === null) {
+                selectedIdx = idx;
+            } else {
+                const temp = currentOrder[selectedIdx];
+                currentOrder[selectedIdx] = currentOrder[idx];
+                currentOrder[idx] = temp;
+                selectedIdx = null;
+                checkWin();
+            }
+            renderPuzzle();
+        }
+
+        function checkWin() {
+            if (currentOrder.join('') === targetOrder.join('')) {
+                setTimeout(() => {
+                    puzzleOverlay.classList.add('hidden');
+                    mainContainer.classList.add('visible');
+                    const rect = document.getElementById('mainStar').getBoundingClientRect();
+                    createExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                }, 400);
+            }
+        }
+        renderPuzzle();
+
+        // 3. فرقعة النجوم (Fireworks effect)
+        const mainStar = document.getElementById('mainStar');
+        const symbols = ['✨', '⭐', '🌟', '🎉', '❄️'];
+
+        function createExplosion(x, y) {
+            for (let i = 0; i < 18; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 120 + 40;
+                particle.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+                particle.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 800);
+            }
+        }
+
+        mainStar.addEventListener('click', (e) => {
+            createExplosion(e.clientX, e.clientY);
+        });
     </script>
 </body>
 </html>
