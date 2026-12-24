@@ -193,7 +193,7 @@
       font-weight: 600;
     }
 
-    /* قسم بلورة الذكريات (باسوورد + فيديو) */
+    /* قسم بلورة الذكريات (باسوورد + فيديو/صورة) */
     .crystal-section {
       margin-top: 44px;
       padding: 36px 24px;
@@ -481,7 +481,8 @@
       margin-bottom: 18px;
     }
 
-    .modal-video {
+    .modal-video,
+    .modal-image {
       width: 100%;
       max-height: 320px;
       border-radius: 16px;
@@ -490,7 +491,12 @@
       display: none;
     }
 
-    .modal-video.visible {
+    .modal-image {
+      object-fit: contain;
+    }
+
+    .modal-video.visible,
+    .modal-image.visible {
       display: block;
     }
 
@@ -646,7 +652,7 @@
     <main class="memory-vault" id="vault"></main>
     <p class="hint">دوس على أي بلورة لسماع نغمتها وفتح الرسالة</p>
 
-    <!-- بلورة الذكريات (باسوورد + فيديو) -->
+    <!-- بلورة الذكريات (باسوورد + فيديو/صورة) -->
     <section class="crystal-section" id="crystal-memory-section">
       <h2>🔮 بلورة الذكريات</h2>
       <p>
@@ -681,13 +687,14 @@
     </section>
   </div>
 
-  <!-- نافذة عرض الذكرى / الفيديو -->
+  <!-- نافذة عرض الذكرى / الفيديو / الصورة -->
   <div class="modal-overlay" id="modal">
     <div class="modal-card" id="modal-card">
       <div class="modal-orb-preview"></div>
       <h2 id="modal-title"></h2>
       <p id="modal-text"></p>
       <video id="modal-video" class="modal-video" controls playsinline></video>
+      <img id="modal-image" class="modal-image" alt="صورة الذكرى" />
       <button class="close-btn" id="close-modal">إغلاق البلورة</button>
     </div>
   </div>
@@ -840,6 +847,7 @@
     const modalTitle = document.getElementById('modal-title');
     const modalText = document.getElementById('modal-text');
     const modalVideo = document.getElementById('modal-video');
+    const modalImage = document.getElementById('modal-image');
     const closeBtn = document.getElementById('close-modal');
 
     function fadeOutCrystalOrb() {
@@ -856,7 +864,7 @@
       }, 1150);
     }
 
-    function openMemoryModal({ title, text, color, glow, videoSrc = '' }) {
+    function openMemoryModal({ title, text, color, glow, videoSrc = '', imageSrc = '' }) {
       modalCard.style.setProperty('--active-color', color);
       modalCard.style.setProperty('--active-glow', glow);
       modalTitle.textContent = title;
@@ -870,6 +878,15 @@
         modalVideo.pause();
         modalVideo.removeAttribute('src');
         modalVideo.classList.remove('visible');
+      }
+
+      if (imageSrc) {
+        modalImage.src = imageSrc;
+        modalImage.alt = title;
+        modalImage.classList.add('visible');
+      } else {
+        modalImage.removeAttribute('src');
+        modalImage.classList.remove('visible');
       }
 
       modal.classList.add('active');
@@ -911,19 +928,39 @@
       if (e.target === modal) closeMemoryModal();
     });
 
-    // 4.5 بلورة الذكريات (باسووردات مرنة + فيديو لكل باسوورد)
+    // 4.5 بلورة الذكريات (باسووردات مرنة + فيديو أو صورة لكل باسوورد)
+    // غيّر أسماء الملفات (video_*.mp4 و photo_17_2_2026.jpg) لأسماء ملفاتك الفعلية جنب index.html
     const secretOrbs = {
       "2026": {
         title: "ذكريات 2026 💛",
         text: "فتحت البلورة ونورت! دي ذكرى 2026.",
         videoSrc: "./lv_7712740937964784917_20261224171822.mp4"
+      },
+      "6/6/2026": {
+        title: "ذكرى 6/6/2026 💛",
+        text: "فيديو ذكرى 6/6/2026.",
+        videoSrc: "./video_6_6_2026.mp4"
+      },
+      "21/4/2026": {
+        title: "ذكرى 21/4/2026 💛",
+        text: "فيديو ذكرى 21/4/2026.",
+        videoSrc: "./video_21_4_2026.mp4"
+      },
+      "28/3/2026": {
+        title: "ذكرى 28/3/2026 💛",
+        text: "فيديو ذكرى 28/3/2026.",
+        videoSrc: "./video_28_3_2026.mp4"
+      },
+      "17/2/2026": {
+        title: "ذكرى 17/2/2026 💛",
+        text: "صورة ذكرى 17/2/2026.",
+        imageSrc: "./photo_17_2_2026.jpg"
+      },
+      "13/4/2026": {
+        title: "ذكرى 13/4/2026 💛",
+        text: "فيديو ذكرى 13/4/2026.",
+        videoSrc: "./video_13_4_2026.mp4"
       }
-      // زود باسووردات تانية بنفس الشكل:
-      // "25122026": {
-      //   title: "ذكرى جديدة 🎄",
-      //   text: "فيديو خاص بالذكرى دي.",
-      //   videoSrc: "./video2.mp4"
-      // }
     };
 
     const arabicDigitsMap = {
@@ -955,7 +992,8 @@
         text: unlockedMemory.text,
         color: '#ffd166',
         glow: 'rgba(255, 209, 102, 0.85)',
-        videoSrc: unlockedMemory.videoSrc
+        videoSrc: unlockedMemory.videoSrc || '',
+        imageSrc: unlockedMemory.imageSrc || ''
       });
     });
 
@@ -983,7 +1021,8 @@
         text: matched.text,
         color: '#ffd166',
         glow: 'rgba(255, 209, 102, 0.85)',
-        videoSrc: matched.videoSrc
+        videoSrc: matched.videoSrc || '',
+        imageSrc: matched.imageSrc || ''
       });
       crystalInput.value = '';
     });
