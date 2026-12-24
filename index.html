@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -153,7 +154,7 @@
       border-radius: 50%;
       cursor: pointer;
       position: relative;
-      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.5s ease;
       background: radial-gradient(circle at 30% 30%, #ffffff 0%, var(--color) 35%, var(--dark) 100%);
       box-shadow: 0 0 22px var(--glow), inset 0 -10px 25px rgba(0, 0, 0, 0.4);
       animation: float 4s ease-in-out infinite;
@@ -192,6 +193,97 @@
       color: #e2e8f0;
       font-weight: 600;
     }
+
+    /* قسم بلورة الذكريات (باسوورد + فيديو) */
+    .crystal-section {
+      margin-top: 44px;
+      padding: 36px 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .crystal-section h2 {
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      color: #e2e8f0;
+    }
+
+    .crystal-section p {
+      color: #94a3b8;
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    .crystal-orb {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle at 30% 28%, #f8fafc 0%, #64748b 45%, #1e293b 100%);
+      box-shadow: 0 0 24px rgba(148, 163, 184, 0.35), inset 0 -12px 28px rgba(0, 0, 0, 0.55);
+      transition: background 0.6s ease, box-shadow 0.6s ease, transform 0.35s ease;
+      animation: float 4.5s ease-in-out infinite;
+    }
+
+    .crystal-orb::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 28px;
+      width: 38px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.7);
+      transform: rotate(-28deg);
+      filter: blur(2px);
+    }
+
+    /* توهج Joy الأصفر عند نجاح الباسوورد */
+    .crystal-orb.joy-lit {
+      background: radial-gradient(circle at 30% 28%, #ffffff 0%, #ffd166 42%, #b57c00 100%);
+      box-shadow: 0 0 45px rgba(255, 209, 102, 0.9), 0 0 95px rgba(255, 209, 102, 0.65);
+      transform: scale(1.06);
+    }
+
+    .password-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .password-box input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(11, 18, 32, 0.85);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .password-box input:focus {
+      border-color: #ffd166;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.35);
+    }
+
+    .auth-status {
+      min-height: 24px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    .auth-status.error { color: #ff758f; }
+    .auth-status.success { color: #ffd166; font-weight: 600; }
 
     .hint {
       color: #94a3b8;
@@ -327,7 +419,7 @@
     }
 
     .modal-card {
-      max-width: 480px;
+      max-width: 560px;
       width: 100%;
       background: #131c31;
       border: 2px solid var(--active-color, #ffd166);
@@ -362,7 +454,20 @@
       font-size: 1.05rem;
       line-height: 1.75;
       color: #e2e8f0;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
+    }
+
+    .modal-video {
+      width: 100%;
+      max-height: 320px;
+      border-radius: 16px;
+      background: #07090f;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .modal-video.visible {
+      display: block;
     }
 
     .close-btn {
@@ -517,6 +622,27 @@
     <main class="memory-vault" id="vault"></main>
     <p class="hint">دوس على أي بلورة لسماع نغمتها وفتح الرسالة</p>
 
+    <!-- بلورة الذكريات (باسوورد + فيديو) -->
+    <section class="crystal-section" id="crystal-memory-section">
+      <h2>🔮 بلورة الذكريات</h2>
+      <p>
+        البلورة رمادية طول ما هي مقفولة. اكتب الباسوورد الصح عشان تنور بلون <strong>Joy</strong> الأصفر وتفتح الفيديو الخاص بيها.
+      </p>
+      <div class="crystal-orb" id="crystal-orb" aria-label="بلورة الذكريات"></div>
+
+      <form class="password-box" id="crystal-password-form">
+        <input
+          type="password"
+          id="crystal-password-input"
+          placeholder="اكتب الباسوورد..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="glow-btn">فتح البلورة ✨</button>
+      </form>
+      <div class="auth-status" id="crystal-status"></div>
+    </section>
+
     <!-- قسم الشجرة والهدايا -->
     <section id="gifts-section" class="gifts-container">
       <h2>🎄 سيب هديتك ورسالتك لغيرك 🎁</h2>
@@ -531,12 +657,13 @@
     </section>
   </div>
 
-  <!-- نافذة عرض الذكرى -->
+  <!-- نافذة عرض الذكرى / الفيديو -->
   <div class="modal-overlay" id="modal">
     <div class="modal-card" id="modal-card">
       <div class="modal-orb-preview"></div>
       <h2 id="modal-title"></h2>
       <p id="modal-text"></p>
+      <video id="modal-video" class="modal-video" controls playsinline></video>
       <button class="close-btn" id="close-modal">إغلاق البلورة</button>
     </div>
   </div>
@@ -688,7 +815,32 @@
     const modalCard = document.getElementById('modal-card');
     const modalTitle = document.getElementById('modal-title');
     const modalText = document.getElementById('modal-text');
+    const modalVideo = document.getElementById('modal-video');
     const closeBtn = document.getElementById('close-modal');
+
+    function openMemoryModal({ title, text, color, glow, videoSrc = '' }) {
+      modalCard.style.setProperty('--active-color', color);
+      modalCard.style.setProperty('--active-glow', glow);
+      modalTitle.textContent = title;
+      modalText.textContent = text;
+
+      if (videoSrc) {
+        modalVideo.src = videoSrc;
+        modalVideo.classList.add('visible');
+        modalVideo.play().catch(() => {});
+      } else {
+        modalVideo.pause();
+        modalVideo.removeAttribute('src');
+        modalVideo.classList.remove('visible');
+      }
+
+      modal.classList.add('active');
+    }
+
+    function closeMemoryModal() {
+      modal.classList.remove('active');
+      modalVideo.pause();
+    }
 
     memories.forEach((mem) => {
       const wrapper = document.createElement('div');
@@ -703,11 +855,7 @@
 
       orb.addEventListener('click', () => {
         playChime(mem.freq);
-        modalCard.style.setProperty('--active-color', mem.color);
-        modalCard.style.setProperty('--active-glow', mem.glow);
-        modalTitle.textContent = mem.title;
-        modalText.textContent = mem.text;
-        modal.classList.add('active');
+        openMemoryModal(mem);
       });
 
       const label = document.createElement('span');
@@ -719,9 +867,74 @@
       vault.appendChild(wrapper);
     });
 
-    closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+    closeBtn.addEventListener('click', closeMemoryModal);
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('active');
+      if (e.target === modal) closeMemoryModal();
+    });
+
+    // 4.5 بلورة الذكريات (باسووردات متعددة + فيديو لكل باسوورد)
+    // ملاحظة: القيم التالية SHA-256 hashes (مثال: باسوورد "2027" هو 5567b14b347a9942a8b1a1c3f1c7b... — استبدلها بالـ hashes الحقيقية)
+    const secretOrbs = {
+      "5567b14b347a9942a8b1a1c3f1c7b59a74263a2a1f4a334574e47d42e27d6b1b": {
+        title: "ذكرى 2027 💛",
+        text: "فتحت البلورة بنجاح! ده الفيديو الخاص بالباسوورد ده.",
+        videoSrc: "./lv_7712740937964784917_20261224171822.mp4"
+      }
+    };
+
+    async function sha256Hex(value) {
+      const data = new TextEncoder().encode(value.trim());
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    const crystalForm = document.getElementById('crystal-password-form');
+    const crystalInput = document.getElementById('crystal-password-input');
+    const crystalOrb = document.getElementById('crystal-orb');
+    const crystalStatus = document.getElementById('crystal-status');
+    let unlockedMemory = null;
+
+    crystalOrb.addEventListener('click', () => {
+      if (!unlockedMemory) return;
+      playChime(880);
+      openMemoryModal({
+        title: unlockedMemory.title,
+        text: unlockedMemory.text,
+        color: '#ffd166',
+        glow: 'rgba(255, 209, 102, 0.85)',
+        videoSrc: unlockedMemory.videoSrc
+      });
+    });
+
+    crystalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const entered = crystalInput.value;
+      const hash = await sha256Hex(entered);
+      const matched = secretOrbs[hash];
+
+      if (!matched) {
+        crystalStatus.textContent = 'الباسوورد ده مش مرتبط بأي ذكرى.';
+        crystalStatus.className = 'auth-status error';
+        crystalOrb.classList.remove('joy-lit');
+        unlockedMemory = null;
+        return;
+      }
+
+      unlockedMemory = matched;
+      crystalOrb.classList.add('joy-lit');
+      crystalStatus.textContent = 'نورت بلون Joy! دوس على البلورة في أي وقت أو شوف الفيديو.';
+      crystalStatus.className = 'auth-status success';
+      playChime(880);
+      openMemoryModal({
+        title: matched.title,
+        text: matched.text,
+        color: '#ffd166',
+        glow: 'rgba(255, 209, 102, 0.85)',
+        videoSrc: matched.videoSrc
+      });
+      crystalInput.value = '';
     });
 
     // 5. العداد التنازلي لرأس السنة 2027
