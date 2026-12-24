@@ -592,7 +592,7 @@
       <h3>🎁 نصيحة مجهولة</h3>
       <p id="read-sender-message"></p>
       <div>
-        <button type="button" id="delete-gift-btn" class="delete-btn">حذف الهدية 🗑️</button>
+        <button type="button" id="delete-gift-btn" class="delete-btn" style="display: none;">حذف هديتي 🗑️</button>
       </div>
     </div>
   </div>
@@ -787,7 +787,7 @@
     }
     drawSnow();
 
-    // 7. الشجرة والهدايا التفاعلية (مجهولة + حذف)
+    // 7. الشجرة والهدايا التفاعلية (مجهولة + ملكية على نفس الجهاز)
     const openFormBtn = document.getElementById('open-gift-form-btn');
     const giftModal = document.getElementById('gift-modal');
     const closeGiftModal = document.getElementById('close-gift-modal');
@@ -799,8 +799,12 @@
     const readSenderMessage = document.getElementById('read-sender-message');
     const deleteGiftBtn = document.getElementById('delete-gift-btn');
 
-    let gifts = JSON.parse(localStorage.getItem('christmas_gifts_2027')) || [];
-    let activeGiftIndex = null;
+    const GIFTS_KEY = 'christmas_gifts_2027';
+    const MY_IDS_KEY = 'my_christmas_gift_ids';
+
+    let gifts = JSON.parse(localStorage.getItem(GIFTS_KEY)) || [];
+    let myGiftIds = JSON.parse(localStorage.getItem(MY_IDS_KEY)) || [];
+    let activeGiftId = null;
 
     openFormBtn.addEventListener('click', () => giftModal.classList.remove('hidden'));
     closeGiftModal.addEventListener('click', () => giftModal.classList.add('hidden'));
@@ -815,7 +819,7 @@
 
     function renderGifts() {
       giftsDisplay.innerHTML = '';
-      gifts.forEach((gift, index) => {
+      gifts.forEach((gift) => {
         const item = document.createElement('div');
         item.className = 'gift-item';
 
@@ -832,8 +836,11 @@
 
         box.addEventListener('click', () => {
           playChime(740);
-          activeGiftIndex = index;
+          activeGiftId = gift.id;
           readSenderMessage.textContent = gift.message;
+          deleteGiftBtn.style.display = gift.id && myGiftIds.includes(gift.id)
+            ? 'inline-block'
+            : 'none';
           readModal.classList.remove('hidden');
         });
 
@@ -843,10 +850,15 @@
     }
 
     deleteGiftBtn.addEventListener('click', () => {
-      if (activeGiftIndex === null) return;
-      gifts.splice(activeGiftIndex, 1);
-      localStorage.setItem('christmas_gifts_2027', JSON.stringify(gifts));
-      activeGiftIndex = null;
+      if (!activeGiftId) return;
+
+      gifts = gifts.filter((g) => g.id !== activeGiftId);
+      localStorage.setItem(GIFTS_KEY, JSON.stringify(gifts));
+
+      myGiftIds = myGiftIds.filter((id) => id !== activeGiftId);
+      localStorage.setItem(MY_IDS_KEY, JSON.stringify(myGiftIds));
+
+      activeGiftId = null;
       readModal.classList.add('hidden');
       renderGifts();
     });
@@ -854,7 +866,9 @@
     giftForm.addEventListener('submit', (e) => {
       e.preventDefault();
 
+      const uniqueId = 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
       const newGift = {
+        id: uniqueId,
         message: document.getElementById('sender-message').value.trim(),
         color: document.getElementById('gift-color').value,
         ribbonColor: document.getElementById('ribbon-color').value,
@@ -863,7 +877,10 @@
       };
 
       gifts.push(newGift);
-      localStorage.setItem('christmas_gifts_2027', JSON.stringify(gifts));
+      localStorage.setItem(GIFTS_KEY, JSON.stringify(gifts));
+
+      myGiftIds.push(uniqueId);
+      localStorage.setItem(MY_IDS_KEY, JSON.stringify(myGiftIds));
 
       renderGifts();
       giftForm.reset();
