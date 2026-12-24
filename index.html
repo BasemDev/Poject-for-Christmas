@@ -1,5 +1,5 @@
 
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -873,20 +873,35 @@
       if (e.target === modal) closeMemoryModal();
     });
 
-    // 4.5 بلورة الذكريات (باسووردات متعددة + فيديو لكل باسوورد)
+    // 4.5 بلورة الذكريات (باسووردات مرنة + فيديو لكل باسوورد)
     const secretOrbs = {
-      "12/6/2025": {
+      "1262025": {
         title: "ذكرى 12/6/2025 💛",
         text: "فتحت البلورة ونورت! دي الذكرى المخبأة للباسوورد ده.",
         videoSrc: "./lv_7712740937964784917_20261224171822.mp4"
       }
-      // مثال لإضافة باسوورد تاني:
-      // "25/12/2026": {
-      //   title: "ذكرى الكريسماس 🎄",
-      //   text: "فيديو خاص بيوم الكريسماس.",
-      //   videoSrc: "./christmas.mp4"
+      // زود باسووردات تانية بنفس الشكل:
+      // "25122026": {
+      //   title: "ذكرى جديدة 🎄",
+      //   text: "فيديو خاص بالذكرى دي.",
+      //   videoSrc: "./video2.mp4"
       // }
     };
+
+    const arabicDigitsMap = {
+      '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+      '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9'
+    };
+
+    function normalizeText(text) {
+      const asciiDigits = text.replace(/[٠-٩]/g, (d) => arabicDigitsMap[d]);
+      return asciiDigits.replace(/[^0-9\p{L}]/gu, '').toLowerCase();
+    }
+
+    const normalizedOrbs = {};
+    for (const [key, value] of Object.entries(secretOrbs)) {
+      normalizedOrbs[normalizeText(key)] = value;
+    }
 
     const crystalForm = document.getElementById('crystal-password-form');
     const crystalInput = document.getElementById('crystal-password-input');
@@ -908,8 +923,8 @@
 
     crystalForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const entered = crystalInput.value.trim();
-      const matched = secretOrbs[entered];
+      const enteredNormalized = normalizeText(crystalInput.value);
+      const matched = normalizedOrbs[enteredNormalized];
 
       if (!matched) {
         crystalStatus.textContent = 'الباسوورد ده مش مرتبط بأي ذكرى.';
