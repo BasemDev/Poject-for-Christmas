@@ -77,7 +77,7 @@
       z-index: 3;
       max-width: 1100px;
       margin: 0 auto;
-      padding: 70px 20px 60px;
+      padding: 70px 20px 80px;
       text-align: center;
     }
 
@@ -179,12 +179,8 @@
       box-shadow: 0 0 45px var(--glow), 0 0 80px var(--glow), inset 0 -8px 20px rgba(0, 0, 0, 0.3);
     }
 
-    .orb-wrapper:nth-child(2n) .orb {
-      animation-delay: 1s;
-    }
-    .orb-wrapper:nth-child(3n) .orb {
-      animation-delay: 2s;
-    }
+    .orb-wrapper:nth-child(2n) .orb { animation-delay: 1s; }
+    .orb-wrapper:nth-child(3n) .orb { animation-delay: 2s; }
 
     @keyframes float {
       0%, 100% { transform: translateY(0px); }
@@ -197,7 +193,128 @@
       font-weight: 600;
     }
 
-    /* النافذة المنبثقة للذكرى */
+    .hint {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 14px;
+    }
+
+    /* قسم الشجرة والهدايا التفاعلية */
+    .gifts-container {
+      margin-top: 64px;
+      padding: 40px 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 28px;
+      backdrop-filter: blur(8px);
+      text-align: center;
+    }
+
+    .gifts-container h2 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      color: #06d6a0;
+      margin-bottom: 10px;
+    }
+
+    .gifts-container .subtitle {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      margin-bottom: 28px;
+    }
+
+    .tree-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .christmas-tree {
+      font-size: 130px;
+      line-height: 1;
+      filter: drop-shadow(0 0 25px rgba(34, 197, 94, 0.5));
+      user-select: none;
+    }
+
+    .gifts-display {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 18px;
+      max-width: 780px;
+      min-height: 95px;
+      margin-top: -16px;
+      z-index: 2;
+    }
+
+    .gift-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gift-box {
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.45);
+    }
+
+    .gift-box:hover {
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.35);
+    }
+
+    .gift-box.small { width: 46px; height: 46px; }
+    .gift-box.medium { width: 66px; height: 66px; }
+    .gift-box.large { width: 86px; height: 86px; }
+
+    .gift-box.square { border-radius: 10px; }
+    .gift-box.round { border-radius: 50%; }
+
+    .gift-ribbon-v, .gift-ribbon-h {
+      position: absolute;
+      background-color: var(--ribbon-color, #ffd166);
+      pointer-events: none;
+    }
+    .gift-ribbon-v { width: 18%; height: 100%; }
+    .gift-ribbon-h { height: 18%; width: 100%; }
+
+    .gift-sender-tag {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      max-width: 96px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .glow-btn {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.5);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glow-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.8);
+    }
+
+    /* نافذة البلورات */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -274,15 +391,99 @@
       opacity: 0.9;
     }
 
-    /* زر إضافة ذكرى جديدة */
-    .add-section {
-      margin-top: 34px;
+    /* نوافذ الهدايا */
+    .gift-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.8);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 20px;
     }
 
-    .hint {
+    .gift-modal.hidden { display: none; }
+
+    .gift-modal-content {
+      background: #131c31;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 26px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      text-align: right;
+      position: relative;
+      color: #fff;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .gift-close-btn {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      font-size: 26px;
+      background: none;
+      border: none;
+      cursor: pointer;
       color: #94a3b8;
+    }
+    .gift-close-btn:hover { color: #fff; }
+
+    #gift-form label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 5px;
       font-size: 0.9rem;
-      margin-top: 10px;
+      color: #e2e8f0;
+    }
+
+    #gift-form input[type="text"],
+    #gift-form textarea,
+    #gift-form select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #fff;
+    }
+
+    #gift-form input[type="color"] {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .customize-row {
+      display: flex;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .customize-row > div { flex: 1; }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .read-content {
+      text-align: center;
+    }
+    .read-content h3 {
+      color: #ffd166;
+      margin-bottom: 14px;
+      font-size: 1.35rem;
+    }
+    .read-content p {
+      font-size: 1.08rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      color: #e2e8f0;
     }
   </style>
 </head>
@@ -309,6 +510,19 @@
 
     <main class="memory-vault" id="vault"></main>
     <p class="hint">دوس على أي بلورة لسماع نغمتها وفتح الرسالة</p>
+
+    <!-- قسم الشجرة والهدايا -->
+    <section id="gifts-section" class="gifts-container">
+      <h2>🎄 سيب هديتك ورسالتك تحت الشجرة 🎁</h2>
+      <p class="subtitle">اختار شكل وحجم ولون هديتك، واكتب كلمتك عشان تتحفظ تحت الشجرة لـ 2027.</p>
+
+      <div class="tree-area">
+        <div class="christmas-tree">🎄</div>
+        <div id="gifts-display" class="gifts-display"></div>
+      </div>
+
+      <button id="open-gift-form-btn" class="glow-btn">🎁 أضف هديتك الآن</button>
+    </section>
   </div>
 
   <!-- نافذة عرض الذكرى -->
@@ -321,6 +535,62 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة هدية -->
+  <div id="gift-modal" class="gift-modal hidden">
+    <div class="gift-modal-content">
+      <button type="button" id="close-gift-modal" class="gift-close-btn" aria-label="إغلاق">×</button>
+      <h3>صمّم هديتك</h3>
+
+      <form id="gift-form">
+        <label for="sender-name">اسمك (أو لقبك):</label>
+        <input type="text" id="sender-name" placeholder="مثلاً: باسم" required>
+
+        <label for="sender-message">رسالتك:</label>
+        <textarea id="sender-message" rows="3" placeholder="اكتب رسالتك أو ذكرى حلوة..." required></textarea>
+
+        <div class="customize-row">
+          <div>
+            <label for="gift-color">لون الصندوق:</label>
+            <input type="color" id="gift-color" value="#ff4d6d">
+          </div>
+          <div>
+            <label for="ribbon-color">لون الشريط:</label>
+            <input type="color" id="ribbon-color" value="#ffd166">
+          </div>
+        </div>
+
+        <div class="customize-row">
+          <div>
+            <label for="gift-size">حجم الهدية:</label>
+            <select id="gift-size">
+              <option value="small">صغير</option>
+              <option value="medium" selected>متوسط</option>
+              <option value="large">كبير</option>
+            </select>
+          </div>
+          <div>
+            <label for="gift-shape">شكل الصندوق:</label>
+            <select id="gift-shape">
+              <option value="square">مربع</option>
+              <option value="round">دائري</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="glow-btn submit-btn">وضع الهدية تحت الشجرة ✨</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة قراءة الهدية -->
+  <div id="read-gift-modal" class="gift-modal hidden">
+    <div class="gift-modal-content read-content">
+      <button type="button" id="close-read-modal" class="gift-close-btn" aria-label="إغلاق">×</button>
+      <h3 id="read-sender-name"></h3>
+      <p id="read-sender-message"></p>
+    </div>
+  </div>
+
   <script>
     // 1. توليد أضواء الكريسماس
     const lightsContainer = document.getElementById('lights');
@@ -330,7 +600,7 @@
       lightsContainer.appendChild(bulb);
     }
 
-    // 2. بيانات بلورات المشاعر والذكريات (تقدر تعدل النصوص براحتك)
+    // 2. بيانات بلورات المشاعر والذكريات
     const memories = [
       {
         title: "سعادة",
@@ -510,6 +780,87 @@
       requestAnimationFrame(drawSnow);
     }
     drawSnow();
+
+    // 7. الشجرة والهدايا التفاعلية (حفظ محلي مؤقت)
+    const openFormBtn = document.getElementById('open-gift-form-btn');
+    const giftModal = document.getElementById('gift-modal');
+    const closeGiftModal = document.getElementById('close-gift-modal');
+    const giftForm = document.getElementById('gift-form');
+    const giftsDisplay = document.getElementById('gifts-display');
+
+    const readModal = document.getElementById('read-gift-modal');
+    const closeReadModal = document.getElementById('close-read-modal');
+    const readSenderName = document.getElementById('read-sender-name');
+    const readSenderMessage = document.getElementById('read-sender-message');
+
+    openFormBtn.addEventListener('click', () => giftModal.classList.remove('hidden'));
+    closeGiftModal.addEventListener('click', () => giftModal.classList.add('hidden'));
+    closeReadModal.addEventListener('click', () => readModal.classList.add('hidden'));
+
+    giftModal.addEventListener('click', (e) => {
+      if (e.target === giftModal) giftModal.classList.add('hidden');
+    });
+    readModal.addEventListener('click', (e) => {
+      if (e.target === readModal) readModal.classList.add('hidden');
+    });
+
+    let gifts = JSON.parse(localStorage.getItem('christmas_gifts_2027')) || [];
+
+    function renderGifts() {
+      giftsDisplay.innerHTML = '';
+      gifts.forEach((gift) => {
+        const item = document.createElement('div');
+        item.className = 'gift-item';
+
+        const box = document.createElement('button');
+        box.type = 'button';
+        box.className = `gift-box ${gift.size} ${gift.shape}`;
+        box.style.backgroundColor = gift.color;
+        box.style.setProperty('--ribbon-color', gift.ribbonColor);
+        box.setAttribute('aria-label', `هدية من ${gift.name}`);
+        box.innerHTML = `
+          <div class="gift-ribbon-v"></div>
+          <div class="gift-ribbon-h"></div>
+        `;
+
+        box.addEventListener('click', () => {
+          playChime(740);
+          readSenderName.textContent = `🎁 رسالة من: ${gift.name}`;
+          readSenderMessage.textContent = gift.message;
+          readModal.classList.remove('hidden');
+        });
+
+        const tag = document.createElement('span');
+        tag.className = 'gift-sender-tag';
+        tag.textContent = gift.name;
+
+        item.appendChild(box);
+        item.appendChild(tag);
+        giftsDisplay.appendChild(item);
+      });
+    }
+
+    giftForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const newGift = {
+        name: document.getElementById('sender-name').value.trim(),
+        message: document.getElementById('sender-message').value.trim(),
+        color: document.getElementById('gift-color').value,
+        ribbonColor: document.getElementById('ribbon-color').value,
+        size: document.getElementById('gift-size').value,
+        shape: document.getElementById('gift-shape').value
+      };
+
+      gifts.push(newGift);
+      localStorage.setItem('christmas_gifts_2027', JSON.stringify(gifts));
+
+      renderGifts();
+      giftForm.reset();
+      giftModal.classList.add('hidden');
+    });
+
+    renderGifts();
   </script>
 </body>
 </html>
